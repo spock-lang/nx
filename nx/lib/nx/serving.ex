@@ -927,8 +927,17 @@ defmodule Nx.Serving do
     weight = Keyword.get(opts, :distribution_weight, 1)
     process_options = Keyword.take(opts, [:name, :hibernate_after, :spawn_opt])
 
-    unless is_integer(weight) do
-      raise ArgumentError, ":distribution_weight must be an integer"
+    unless is_integer(batch_size) and batch_size > 0 do
+      raise ArgumentError, ":batch_size must be a positive integer, got: #{inspect(batch_size)}"
+    end
+
+    unless is_integer(batch_timeout) and batch_timeout >= 0 do
+      raise ArgumentError,
+            ":batch_timeout must be a non-negative integer, got: #{inspect(batch_timeout)}"
+    end
+
+    unless is_integer(weight) and weight > 0 do
+      raise ArgumentError, ":distribution_weight must be a positive integer, got: #{inspect(weight)}"
     end
 
     supervisor = Module.concat(name, "Supervisor")
