@@ -1356,6 +1356,7 @@ defmodule Nx.Serving do
     # We keep batches in a stack. Once the stack is full
     # or it times out, we either execute or enqueue it.
     state = %{
+      name: name,
       module: serving.module,
       module_state: module_state,
       limit: batch_size,
@@ -1513,7 +1514,8 @@ defmodule Nx.Serving do
   end
 
   @impl true
-  def terminate(_reason, %{tasks: tasks, pending_batches: pending_batches}) do
+  def terminate(_reason, %{name: name, tasks: tasks, pending_batches: pending_batches}) do
+    :persistent_term.erase(persistent_key(name))
     for {batch_key, queue} <- pending_batches do
       # Emulate the process is gone for entries in the queue
       for {_batch, ref_sizes} <- :queue.to_list(queue) do
