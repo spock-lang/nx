@@ -798,6 +798,9 @@ defmodule Nx.Serving do
 
   defp run_batch_or_stream(stream, limit) do
     Stream.each(stream, fn
+      %Nx.Batch{size: 0} ->
+        raise ArgumentError, "cannot run with empty Nx.Batch"
+
       %Nx.Batch{size: size} when is_nil(limit) or size <= limit ->
         :ok
 
@@ -1069,6 +1072,9 @@ defmodule Nx.Serving do
 
             acc =
               Enum.reduce(stream, 0, fn
+                %Nx.Batch{size: 0}, _acc ->
+                  raise ArgumentError, "cannot run with empty Nx.Batch"
+
                 %Nx.Batch{size: size} = batch, acc when size <= limit ->
                   receive_size(monitor_ref, ref, acc)
                   validate_batch_key!(batch, batch_keys)
